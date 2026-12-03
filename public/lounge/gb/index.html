@@ -4,26 +4,57 @@
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:"Malgun Gothic",system-ui,sans-serif;background:linear-gradient(180deg,#e8f4ff,#cfe8ff);color:#16324f;display:flex;flex-direction:column;align-items:center;padding:28px 16px}
 h1{margin:0 0 6px}p{margin:0 0 18px;color:#4b6a88;text-align:center;line-height:1.6}
-#pick{background:#fff;border:2px dashed #7cb8f0;border-radius:16px;padding:28px 24px;text-align:center}
-#pick input{margin-top:10px}
+.boxes{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.box{background:#fff;border:2px dashed #7cb8f0;border-radius:16px;padding:22px 24px;text-align:center;width:340px;line-height:1.7}
+.box h3{margin:0 0 6px}.box small{color:#6b86a3;display:block;margin-bottom:8px}
+.btn{display:inline-block;background:#2d9cdb;color:#fff;text-decoration:none;border-radius:10px;padding:8px 16px;font-weight:bold;font-size:14px}
 #game{width:100%;max-width:760px;height:min(70vh,560px);margin-top:12px;display:none}
+#err{color:#c0392b;font-weight:bold;margin-top:10px;text-align:center}
 .back{margin-top:24px;color:#2f6fb5;text-decoration:none;font-size:14px}
-.note{font-size:12px;color:#789;margin-top:10px}
+.note{font-size:12px;color:#789;margin-top:10px;text-align:center}
 </style></head><body>
 <h1>🎮 SSR 게임보이</h1>
-<p>게임보이 롬 파일(.gb / .gbc)을 선택하면 브라우저에서 바로 실행됩니다.<br>파일은 서버로 업로드되지 않고 내 PC 안에서만 사용됩니다.</p>
-<div id="pick"><b>롬 파일 선택</b><br><input type="file" id="rom" accept=".gb,.gbc,.zip"></div>
+<p>롬 파일은 서버에 올라가지 않고 내 PC 안에서만 사용됩니다.</p>
+<div class="boxes" id="boxes">
+<div class="box"><h3>① 내 롬 바로 실행</h3><small>.gb / .gbc 파일</small><input type="file" id="rom" accept=".gb,.gbc,.zip"></div>
+<div class="box"><h3>② 열투 사무라이 스피리츠 한글 패치</h3><small>원본 롬 "Nettou Samurai Spirits (J)"에 패치를 적용해 실행합니다. 원본 롬은 직접 준비해야 합니다.</small>
+<a class="btn" href="/lounge/gb/Nettou_Samurai_Korean.bps" download>패치 파일 받기 (.bps)</a><br>
+<small style="margin-top:10px">원본 롬 선택</small><input type="file" id="orig" accept=".gb"></div>
+</div>
+<div id="err"></div>
 <div id="game"></div>
 <div class="note">키보드: 방향키 · Z/X(A/B) · Enter(Start) · Shift(Select)</div>
 <a class="back" href="/lounge/">← SSR 휴게실</a>
 <script>
-document.getElementById('rom').onchange=function(e){
-  var f=e.target.files[0]; if(!f)return;
-  document.getElementById('pick').style.display='none';
-  var g=document.getElementById('game'); g.style.display='block'; g.innerHTML='<div id="ejs"></div>';
-  window.EJS_player='#ejs'; window.EJS_core='gb'; window.EJS_gameUrl=URL.createObjectURL(f); window.EJS_gameName=f.name.replace(/\.[^.]+$/,'');
-  window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/'; window.EJS_startOnLoaded=true; window.EJS_language='ko-KR';
-  var s=document.createElement('script'); s.src='https://cdn.emulatorjs.org/stable/data/loader.js'; document.body.appendChild(s);
+function crc32(b){var t=crc32.t;if(!t){t=crc32.t=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}
+  var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function applyBps(src,pt){
+  var p=4;function dec(){var n=0,s=1,x;while(true){x=pt[p++];n+=(x&0x7f)*s;if(x&0x80)break;s*=128;n+=s}return n}
+  if(String.fromCharCode(pt[0],pt[1],pt[2],pt[3])!=='BPS1')throw new Error('패치 형식 오류');
+  var ss=dec(),ts=dec(),ms=dec();p+=ms;
+  var dv=new DataView(pt.buffer,pt.byteOffset,pt.length);
+  if(crc32(src)!==dv.getUint32(pt.length-12,true))throw new Error('원본 롬이 맞지 않습니다. "Nettou Samurai Spirits (J)" 롬이 필요합니다.');
+  var out=new Uint8Array(ts),o=0,end=pt.length-12;
+  while(p<end){var v=dec(),a=v&3,L=(v>>>2)+1;
+    if(a===0){out.set(src.subarray(o,o+L),o);o+=L}
+    else if(a===1){out.set(pt.subarray(p,p+L),o);p+=L;o+=L}
+    else throw new Error('지원하지 않는 패치')}
+  if(crc32(out)!==dv.getUint32(pt.length-8,true))throw new Error('패치 결과 검증 실패');
+  return out;
+}
+function start(blob,name){
+  document.getElementById('boxes').style.display='none';
+  var g=document.getElementById('game');g.style.display='block';g.innerHTML='<div id="ejs"></div>';
+  window.EJS_player='#ejs';window.EJS_core='gb';window.EJS_gameUrl=URL.createObjectURL(blob);window.EJS_gameName=name;
+  window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';window.EJS_startOnLoaded=true;window.EJS_language='ko-KR';
+  var s=document.createElement('script');s.src='https://cdn.emulatorjs.org/stable/data/loader.js';document.body.appendChild(s);
+}
+document.getElementById('rom').onchange=function(e){var f=e.target.files[0];if(f)start(f,f.name.replace(/\.[^.]+$/,''))};
+document.getElementById('orig').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;var err=document.getElementById('err');err.textContent='';
+  Promise.all([f.arrayBuffer(),fetch('/lounge/gb/Nettou_Samurai_Korean.bps').then(function(r){if(!r.ok)throw new Error('패치 파일을 불러오지 못했습니다');return r.arrayBuffer()})])
+  .then(function(r){var out=applyBps(new Uint8Array(r[0]),new Uint8Array(r[1]));start(new Blob([out],{type:'application/octet-stream'}),'Nettou_Samurai_Korean.gb')})
+  .catch(function(x){err.textContent=x.message});
 };
 </script>
 </body></html>
