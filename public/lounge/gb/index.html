@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSR 게임보이</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:"Malgun Gothic",system-ui,sans-serif;background:linear-gradient(180deg,#e8f4ff,#cfe8ff);color:#16324f;display:flex;flex-direction:column;align-items:center;padding:28px 16px}
+h1{margin:0 0 6px}p{margin:0 0 18px;color:#4b6a88;text-align:center;line-height:1.6}
+#pick{background:#fff;border:2px dashed #7cb8f0;border-radius:16px;padding:28px 24px;text-align:center}
+#pick input{margin-top:10px}
+#game{width:100%;max-width:760px;height:min(70vh,560px);margin-top:12px;display:none}
+.back{margin-top:24px;color:#2f6fb5;text-decoration:none;font-size:14px}
+.note{font-size:12px;color:#789;margin-top:10px}
+</style></head><body>
+<h1>🎮 SSR 게임보이</h1>
+<p>게임보이 롬 파일(.gb / .gbc)을 선택하면 브라우저에서 바로 실행됩니다.<br>파일은 서버로 업로드되지 않고 내 PC 안에서만 사용됩니다.</p>
+<div id="pick"><b>롬 파일 선택</b><br><input type="file" id="rom" accept=".gb,.gbc,.zip"></div>
+<div id="game"></div>
+<div class="note">키보드: 방향키 · Z/X(A/B) · Enter(Start) · Shift(Select)</div>
+<a class="back" href="/lounge/">← SSR 휴게실</a>
+<script>
+document.getElementById('rom').onchange=function(e){
+  var f=e.target.files[0]; if(!f)return;
+  document.getElementById('pick').style.display='none';
+  var g=document.getElementById('game'); g.style.display='block'; g.innerHTML='<div id="ejs"></div>';
+  window.EJS_player='#ejs'; window.EJS_core='gb'; window.EJS_gameUrl=URL.createObjectURL(f); window.EJS_gameName=f.name.replace(/\.[^.]+$/,'');
+  window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/'; window.EJS_startOnLoaded=true; window.EJS_language='ko-KR';
+  var s=document.createElement('script'); s.src='https://cdn.emulatorjs.org/stable/data/loader.js'; document.body.appendChild(s);
+};
+</script>
+</body></html>
