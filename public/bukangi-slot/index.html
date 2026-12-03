@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부캉이 생존 게임 + SSR 슬롯머신</title>
+<style>
+  html,body{margin:0;min-height:100%;background:#dff4ff;font-family:Arial,"Malgun Gothic",sans-serif;color:#12263a}
+  .layout{display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:12px;flex-wrap:wrap}
+  .game{flex:1 1 640px;max-width:800px;height:min(92vh,760px);border:0;border-radius:18px;background:#dff4ff;box-shadow:0 8px 24px rgba(0,80,140,.2)}
+  .side{flex:0 0 auto;display:flex;flex-direction:column;align-items:center}
+  .side .pill{font-size:13px;padding:6px 12px}
+  .side .stats{gap:6px;margin-bottom:10px}
+
+  
+  h1{margin:0 0 4px;font-size:24px;text-align:center}
+  .sub{margin:0 0 12px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+  .pill{background:#fff;border-radius:999px;padding:8px 16px;font-weight:bold;font-size:14px}
+  .machine{background:#f4faff;border:6px solid #7cc4e4;border-radius:24px;padding:20px;box-shadow:0 8px 24px rgba(0,80,140,.25)}
+  .board{position:relative;background:#12263a;padding:12px 12px 12px 34px;border-radius:14px}
+  .grid{display:grid;grid-template-columns:repeat(3,90px);grid-template-rows:repeat(3,80px);gap:8px}
+  .cell{background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:44px;overflow:hidden}
+  .cell.ssr{font-size:28px;font-weight:900;font-style:italic;color:#4a66c4;letter-spacing:-1px}
+  .cell.spin{filter:blur(1.5px);background:#e9f2fa}
+  .cell.win{background:#fff3b0;box-shadow:0 0 14px #ffc400}
+  .ln{position:absolute;left:8px;width:20px;text-align:center;color:#8ab;font-size:12px;font-weight:bold}
+  .msg{min-height:28px;text-align:center;font-weight:bold;margin:12px 0 6px}
+  .ctrl{display:flex;gap:10px;justify-content:center;align-items:center}
+  button{border:0;border-radius:12px;padding:12px 22px;font-size:17px;font-weight:bold;cursor:pointer;background:#2d9cdb;color:#fff}
+  button:disabled{background:#9bb;cursor:default}
+  button.sm{padding:8px 14px;font-size:14px;background:#5b6b7a}
+  .pay{margin-top:14px;font-size:12px;color:#456;text-align:center;line-height:1.6}
+  .note{margin-top:10px;font-size:11px;color:#789}
+
+</style>
+</head>
+<body>
+<div class="layout">
+  <iframe class="game" src="/bukangi/" title="부캉이 생존 게임" allow="fullscreen"></iframe>
+  <div class="side">
+<h1>🎰 SSR 슬롯머신</h1>
+<p class="sub">가로 3줄에 같은 그림을 맞추면 당첨!</p>
+<div class="stats">
+  <div class="pill">크레딧 : <span id="coin">1000</span></div>
+  <div class="pill">라인당 베팅 : <span id="bet">5</span> (총 <span id="tot">15</span>)</div>
+  <div class="pill">마지막 당첨 : <span id="last">0</span></div>
+</div>
+<div class="machine">
+  <div class="board">
+    <span class="ln" style="top:50px">▶</span><span class="ln" style="top:138px">▶</span><span class="ln" style="top:226px">▶</span>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="msg" id="msg">SPIN을 눌러 시작!</div>
+  <div class="ctrl">
+    <button class="sm" id="down">− 베팅</button>
+    <button id="spin">SPIN</button>
+    <button class="sm" id="up">+ 베팅</button>
+  </div>
+  <div class="pay">
+    <b style="color:#4a66c4">SSR SSR SSR 잭팟 ×50</b> · 💎 ×25 · 🔔 ×15 · 🍒 ×10 · 🍋 ×8 (3개 일치, 라인 베팅 기준)<br>
+    가로 3줄만 판정 (대각선·세로 없음) · 한 판에 3줄 모두 베팅
+  </div>
+</div>
+<div class="note">게임용 가상 크레딧이며 실제 금전과 무관합니다.</div>
+
+</div>
+</div>
+<script>
+const SYM=['🍒','🍋','🔔','💎','SSR'];
+const W=[30,28,20,14,8];
+const TRI={'🍒':10,'🍋':8,'🔔':15,'💎':25,'SSR':50};
+const START=1000;
+let coin=+localStorage.slotCredit||START, bet=5, busy=false;
+const $=id=>document.getElementById(id);
+const cells=[];                       // cells[row][col]
+for(let r=0;r<3;r++){cells[r]=[];for(let c=0;c<3;c++){const d=document.createElement('div');d.className='cell';$('grid').appendChild(d);cells[r][c]=d}}
+function pick(){let t=W.reduce((a,b)=>a+b),r=Math.random()*t;for(let i=0;i<W.length;i++){if((r-=W[i])<0)return SYM[i]}return SYM[0]}
+function setSym(d,s){d.textContent=s;d.classList.toggle('ssr',s==='SSR')}
+function ui(){
+  $('coin').textContent=coin;$('bet').textContent=bet;$('tot').textContent=bet*3;
+  localStorage.slotCredit=coin;
+  $('spin').disabled=busy;
+  $('spin').textContent=coin<bet*3&&!busy?'크레딧 충전':'SPIN';
+}
+$('spin').onclick=()=>{
+  if(busy)return;
+  if(coin<bet*3){
+    if(coin<3){coin=START;bet=5;$('msg').textContent='크레딧 '+START+' 충전!';ui();return}
+    bet=Math.floor(coin/3);$('msg').textContent='베팅을 낮췄습니다.';ui();return;
+  }
+  coin-=bet*3;busy=true;$('msg').textContent='돌아가는 중...';$('last').textContent=0;
+  cells.flat().forEach(d=>{d.classList.remove('win');d.classList.add('spin')});ui();
+  const res=[0,1,2].map(()=>[0,1,2].map(()=>pick()));   // res[row][col]
+  for(let c=0;c<3;c++){
+    const iv=setInterval(()=>{for(let r=0;r<3;r++)setSym(cells[r][c],SYM[Math.random()*SYM.length|0])},70);
+    setTimeout(()=>{
+      clearInterval(iv);
+      for(let r=0;r<3;r++){setSym(cells[r][c],res[r][c]);cells[r][c].classList.remove('spin')}
+      if(c==2)finish(res);
+    },800+c*500);
+  }
+};
+function finish(res){
+  let gain=0,jack=false;
+  for(let r=0;r<3;r++){
+    const row=res[r];
+    if(row[0]===row[1]&&row[1]===row[2]){
+      gain+=bet*TRI[row[0]];if(row[0]==='SSR')jack=true;
+      row.forEach((_,c)=>cells[r][c].classList.add('win'));
+    }
+  }
+  coin+=gain;busy=false;
+  $('last').textContent=gain;
+  $('msg').textContent=jack?'🎉 SSR 잭팟!! +'+gain:gain?'👍 당첨! +'+gain:'아쉽네요... 다시!';
+  ui();
+}
+$('up').onclick=()=>{if(!busy){bet=Math.min(bet+5,100,Math.floor(coin/3)||1);ui()}};
+$('down').onclick=()=>{if(!busy){bet=Math.max(1,bet-5);ui()}};
+for(let r=0;r<3;r++)for(let c=0;c<3;c++)setSym(cells[r][c],pick());
+ui();
+</script>
+</body>
+</html>
