@@ -60,9 +60,9 @@
 <tr><td>9칸 전부 🍒🍋 (줄 판정 없음)</td><td>×30</td></tr>
 <tr><td><span class="s">SSR SSR SSR</span> 한 줄</td><td>×25</td></tr>
 <tr><td>💎💎💎 한 줄</td><td>×20</td></tr>
-<tr><td>🔔🔔🔔 한 줄</td><td>×15</td></tr>
-<tr><td>🍒🍒🍒 한 줄</td><td>×10</td></tr>
-<tr><td>🍋🍋🍋 한 줄</td><td>×8</td></tr>
+<tr><td>🔔🔔🔔 한 줄</td><td>×6</td></tr>
+<tr><td>🍒🍒🍒 한 줄</td><td>×3</td></tr>
+<tr><td>🍋🍋🍋 한 줄</td><td>×3</td></tr>
 <tr><td>🍒 2개 + 아무거나 (한 줄)</td><td>×2</td></tr>
 <tr><td><span class="s">SSR</span> 어디든 1개당</td><td>×1</td></tr>
 </table>
@@ -73,8 +73,8 @@
 
 <script>
 const SYM=['🍒','🍋','🔔','💎','SSR'];
-const W=[32,30,22,14,3];
-const TRI={'🍒':10,'🍋':8,'🔔':15,'💎':20,'SSR':25};
+const W=[28,52,22,14,3];
+const TRI={'🍒':3,'🍋':3,'🔔':6,'💎':20,'SSR':25};
 const START=1000;
 let coin=+localStorage.slotCredit||START, bet=5, busy=false;
 const $=id=>document.getElementById(id);
