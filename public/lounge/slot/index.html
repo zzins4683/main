@@ -95,7 +95,11 @@ function finish(res){
     if(row[0]===row[1]&&row[1]===row[2]){
       gain+=bet*TRI[row[0]];if(row[0]==='SSR')jack=true;
       row.forEach((_,c)=>cells[r][c].classList.add('win'));
+    }else if(row.filter(x=>x==='🍒').length===2){
+      gain+=bet*2;
+      row.forEach((x,c)=>{if(x==='🍒')cells[r][c].classList.add('win')});
     }
+    row.forEach((x,c)=>{if(x==='SSR'){gain+=100;cells[r][c].classList.add('win')}});
   }
   coin+=gain;busy=false;
   $('last').textContent=gain;
