@@ -38,7 +38,7 @@
 <p class="sub">가로 3줄에 같은 그림을 맞추면 당첨!</p>
 <div class="stats">
   <div class="pill">크레딧 : <span id="coin">1000</span></div>
-  <div class="pill">라인당 베팅 : <span id="bet">5</span> (총 <span id="tot">15</span>)</div>
+  <div class="pill">라인당 베팅 : <span id="bet">5</span> (총 <span id="tot">30</span>)</div>
   <div class="pill">마지막 당첨 : <span id="last">0</span></div>
 </div>
 <div class="wrap">
@@ -58,13 +58,13 @@
 <table>
 <tr><td><b>🎉 잭팟</b> 9칸 전부 <span class="s">SSR</span></td><td>×1000</td></tr>
 <tr><td><b>ALL</b> 🍒🍋🍇 (9칸 전부 과일)</td><td>×30</td></tr>
-<tr><td><span class="s">SSR SSR SSR</span> 한 줄</td><td>×25</td></tr>
-<tr><td>💎💎💎 한 줄</td><td>×20</td></tr>
-<tr><td>🍇🍇🍇 한 줄</td><td>×7</td></tr>
-<tr><td>🔔🔔🔔 한 줄</td><td>×6</td></tr>
-<tr><td>🍒🍒🍒 한 줄</td><td>×3</td></tr>
-<tr><td>🍋🍋🍋 한 줄</td><td>×3</td></tr>
-<tr><td>🍒 2개 + 아무거나 (한 줄)</td><td>×2</td></tr>
+<tr><td><span class="s">SSR SSR SSR</span> 한 줄 (가로·세로)</td><td>×25</td></tr>
+<tr><td>💎💎💎 한 줄 (가로·세로)</td><td>×20</td></tr>
+<tr><td>🔔🔔🔔 한 줄 (가로·세로)</td><td>×18</td></tr>
+<tr><td>🍒🍒🍒 한 줄 (가로·세로)</td><td>×15</td></tr>
+<tr><td>🍋🍋🍋 한 줄 (가로·세로)</td><td>×15</td></tr>
+<tr><td>🍇🍇🍇 한 줄 (가로·세로)</td><td>×7</td></tr>
+<tr><td>🍒 2개 + 아무거나 (가로만)</td><td>×2</td></tr>
 <tr><td><span class="s">SSR</span> 어디든 1개당</td><td>×1</td></tr>
 </table>
 <div class="f">×배율은 라인당 베팅 기준<br>가로 3줄만 판정 · 3줄 모두 베팅</div>
@@ -75,7 +75,7 @@
 <script>
 const SYM=['🍒','🍋','🍇','🔔','💎','SSR'];
 const W=[28,16,20,14,14,3];
-const TRI={'🍒':3,'🍋':3,'🍇':7,'🔔':6,'💎':20,'SSR':25};
+const TRI={'🍒':15,'🍋':15,'🍇':7,'🔔':18,'💎':20,'SSR':25};
 const START=1000;
 let coin=+localStorage.slotCredit||START, bet=5, busy=false;
 const $=id=>document.getElementById(id);
@@ -84,18 +84,18 @@ for(let r=0;r<3;r++){cells[r]=[];for(let c=0;c<3;c++){const d=document.createEle
 function pick(){let t=W.reduce((a,b)=>a+b),r=Math.random()*t;for(let i=0;i<W.length;i++){if((r-=W[i])<0)return SYM[i]}return SYM[0]}
 function setSym(d,s){d.textContent=s;d.classList.toggle('ssr',s==='SSR')}
 function ui(){
-  $('coin').textContent=coin;$('bet').textContent=bet;$('tot').textContent=bet*3;
+  $('coin').textContent=coin;$('bet').textContent=bet;$('tot').textContent=bet*6;
   localStorage.slotCredit=coin;
   $('spin').disabled=busy;
-  $('spin').textContent=coin<bet*3&&!busy?'크레딧 충전':'SPIN';
+  $('spin').textContent=coin<bet*6&&!busy?'크레딧 충전':'SPIN';
 }
 $('spin').onclick=()=>{
   if(busy)return;
-  if(coin<bet*3){
-    if(coin<3){coin=START;bet=5;$('msg').textContent='크레딧 '+START+' 충전!';ui();return}
-    bet=Math.floor(coin/3);$('msg').textContent='베팅을 낮췄습니다.';ui();return;
+  if(coin<bet*6){
+    if(coin<6){coin=START;bet=5;$('msg').textContent='크레딧 '+START+' 충전!';ui();return}
+    bet=Math.floor(coin/6);$('msg').textContent='베팅을 낮췄습니다.';ui();return;
   }
-  coin-=bet*3;busy=true;$('msg').textContent='돌아가는 중...';$('last').textContent=0;
+  coin-=bet*6;busy=true;$('msg').textContent='돌아가는 중...';$('last').textContent=0;
   cells.flat().forEach(d=>{d.classList.remove('win');d.classList.add('spin')});ui();
   const res=[0,1,2].map(()=>[0,1,2].map(()=>pick()));   // res[row][col]
   for(let c=0;c<3;c++){
@@ -115,7 +115,7 @@ function finish(res){
   }else if(allFruit){
     gain=bet*30;
     cells.flat().forEach(d=>d.classList.add('win'));
-  }else for(let r=0;r<3;r++){
+  }else{for(let c=0;c<3;c++){const a=res[0][c];if(res[1][c]===a&&res[2][c]===a){gain+=bet*TRI[a];for(let r=0;r<3;r++)cells[r][c].classList.add('win')}}for(let r=0;r<3;r++){
     const row=res[r];
     if(row[0]===row[1]&&row[1]===row[2]){
       gain+=bet*TRI[row[0]];
@@ -125,13 +125,13 @@ function finish(res){
       row.forEach((x,c)=>{if(x==='🍒')cells[r][c].classList.add('win')});
     }
     row.forEach((x,c)=>{if(x==='SSR'){gain+=bet;cells[r][c].classList.add('win')}});
-  }
+  }}
   coin+=gain;busy=false;
   $('last').textContent=gain;
   $('msg').textContent=jack?'🎉 SSR 잭팟!! +'+gain:gain?'👍 당첨! +'+gain:'아쉽네요... 다시!';
   ui();
 }
-$('up').onclick=()=>{if(!busy){bet=Math.min(bet+5,100,Math.floor(coin/3)||1);ui()}};
+$('up').onclick=()=>{if(!busy){bet=Math.min(bet+5,100,Math.floor(coin/6)||1);ui()}};
 $('down').onclick=()=>{if(!busy){bet=Math.max(1,bet-5);ui()}};
 for(let r=0;r<3;r++)for(let c=0;c<3;c++)setSym(cells[r][c],pick());
 ui();
