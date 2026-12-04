@@ -74,7 +74,7 @@
 <tr><td>🍒 2개 + 아무거나 (가로만)</td><td>×2</td></tr>
 <tr><td><span class="s">SSR</span> 어디든 1개당</td><td>×1</td></tr>
 </table>
-<div class="f">×배율은 라인당 베팅 기준<br>▶▲ 눌러 줄 켜기/끄기 · 켜진 줄만 베팅·판정<br>잭팟·ALL 과일은 6줄 모두 켰을 때만<br>세로줄 밑 SPIN: 한 판에 1번, 그 세로줄만 다시 돌림 (총 베팅액 차감)</div>
+<div class="f">×배율은 라인당 베팅 기준<br>▶▲ 눌러 줄 켜기/끄기 · 켜진 줄만 베팅·판정<br>잭팟·ALL 과일은 6줄 모두 켰을 때만<br>세로줄 밑 SPIN: 당첨이 없을 때만 한 판에 1번, 그 세로줄만 다시 돌림 (총 베팅액 차감)</div>
 </div>
 </div>
 <div class="note">게임용 가상 크레딧이며 실제 금전과 무관합니다.</div>
@@ -152,7 +152,7 @@ function finish(res){
     }
     row.forEach((x,c)=>{if(x==='SSR'&&hit[r][c]){gain+=bet;cells[r][c].classList.add('win')}});
   }}
-  coin+=gain;busy=false;
+  coin+=gain;busy=false;if(gain>0)used=true;
   $('last').textContent=gain;
   $('msg').textContent=jack?'🎉 SSR 잭팟!! +'+gain:gain?'👍 당첨! +'+gain:'아쉽네요... 다시!';
   ui();
