@@ -22,6 +22,7 @@
   .ln.off,.cm.off{color:#5b6b7a}
   .cols{display:grid;grid-template-columns:repeat(3,90px);gap:8px;margin-top:4px}
   .cm{text-align:center;font-weight:bold}
+  .cols.top{margin:0 0 4px;height:20px;line-height:20px}
   button.cs{padding:4px 0;font-size:12px;border-radius:8px;background:#2d9cdb}
   .msg{min-height:28px;text-align:center;font-weight:bold;margin:12px 0 6px}
   .ctrl{display:flex;gap:10px;justify-content:center;align-items:center}
@@ -49,9 +50,10 @@
 <div class="wrap">
 <div class="machine">
   <div class="board">
-    <span class="ln" id="l0" style="top:50px">▶</span><span class="ln" id="l1" style="top:138px">▶</span><span class="ln" id="l2" style="top:226px">▶</span>
+    <span class="ln" id="l0" style="top:65px">▶</span><span class="ln" id="l1" style="top:153px">▶</span><span class="ln" id="l2" style="top:241px">▶</span>
+    <div class="cols top"><span class="cm" id="l3">▼</span><span class="cm" id="l4">▼</span><span class="cm" id="l5">▼</span></div>
     <div class="grid" id="grid"></div>
-    <div class="cols"><span class="cm" id="l3">▲</span><span class="cm" id="l4">▲</span><span class="cm" id="l5">▲</span></div>
+    
     <div class="cols"><button class="cs" id="cs0">SPIN</button><button class="cs" id="cs1">SPIN</button><button class="cs" id="cs2">SPIN</button></div>
   </div>
   <div class="msg" id="msg">SPIN을 눌러 시작!</div>
@@ -74,7 +76,7 @@
 <tr><td>🍒 2개 + 아무거나 (가로만)</td><td>×2</td></tr>
 <tr><td><span class="s">SSR</span> 어디든 1개당</td><td>×1</td></tr>
 </table>
-<div class="f">×배율은 라인당 베팅 기준<br>▶▲ 눌러 줄 켜기/끄기 · 켜진 줄만 베팅·판정<br>잭팟·ALL 과일은 6줄 모두 켰을 때만<br>세로줄 밑 SPIN: 당첨이 없을 때만 한 판에 1번, 그 세로줄만 다시 돌림 (총 베팅액 차감)</div>
+<div class="f">×배율은 라인당 베팅 기준<br>▶▼ 눌러 줄 켜기/끄기 · 켜진 줄만 베팅·판정<br>잭팟·ALL 과일은 6줄 모두 켰을 때만<br>세로줄 밑 SPIN: 당첨이 없을 때만 한 판에 1번, 그 세로줄만 다시 돌림 (총 베팅액 차감)</div>
 </div>
 </div>
 <div class="note">게임용 가상 크레딧이며 실제 금전과 무관합니다.</div>
