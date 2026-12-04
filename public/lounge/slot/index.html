@@ -57,10 +57,11 @@
 <div class="pt"><h3>배당률표</h3>
 <table>
 <tr><td><b>🎉 잭팟</b> 9칸 전부 <span class="s">SSR</span></td><td>×1000</td></tr>
-<tr><td>9칸 전부 🍒🍋 (줄 판정 없음)</td><td>×30</td></tr>
+<tr><td><b>ALL</b> 🍒🍋🍇 (9칸 전부 과일)</td><td>×30</td></tr>
 <tr><td><span class="s">SSR SSR SSR</span> 한 줄</td><td>×25</td></tr>
 <tr><td>💎💎💎 한 줄</td><td>×20</td></tr>
 <tr><td>🔔🔔🔔 한 줄</td><td>×6</td></tr>
+<tr><td>🍇🍇🍇 한 줄</td><td>×4</td></tr>
 <tr><td>🍒🍒🍒 한 줄</td><td>×3</td></tr>
 <tr><td>🍋🍋🍋 한 줄</td><td>×3</td></tr>
 <tr><td>🍒 2개 + 아무거나 (한 줄)</td><td>×2</td></tr>
@@ -72,9 +73,9 @@
 <div class="note">게임용 가상 크레딧이며 실제 금전과 무관합니다.</div>
 
 <script>
-const SYM=['🍒','🍋','🔔','💎','SSR'];
-const W=[28,52,22,14,3];
-const TRI={'🍒':3,'🍋':3,'🔔':6,'💎':20,'SSR':25};
+const SYM=['🍒','🍋','🍇','🔔','💎','SSR'];
+const W=[28,16,20,14,14,3];
+const TRI={'🍒':3,'🍋':3,'🍇':4,'🔔':6,'💎':20,'SSR':25};
 const START=1000;
 let coin=+localStorage.slotCredit||START, bet=5, busy=false;
 const $=id=>document.getElementById(id);
@@ -107,7 +108,7 @@ $('spin').onclick=()=>{
   }
 };
 function finish(res){
-  let gain=0,jack=false,allSSR=res.every(row=>row.every(x=>x==='SSR')),allFruit=res.every(row=>row.every(x=>x==='🍒'||x==='🍋'));
+  let gain=0,jack=false,allSSR=res.every(row=>row.every(x=>x==='SSR')),allFruit=res.every(row=>row.every(x=>x==='🍒'||x==='🍋'||x==='🍇'));
   if(allSSR){
     gain=bet*1000;jack=true;
     cells.flat().forEach(d=>d.classList.add('win'));
