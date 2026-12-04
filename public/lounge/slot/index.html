@@ -141,7 +141,7 @@ function finish(res){
 }
 $('up').onclick=()=>{if(!busy){bet=Math.min(bet+5,100,Math.floor(coin/nl())||1);ui()}};
 $('down').onclick=()=>{if(!busy){bet=Math.max(1,bet-5);ui()}};
-for(let r=0;r<3;r++)for(let c=0;c<3;c++)setSym(cells[r][c],pick());
+for(let r=0;r<3;r++)for(let c=0;c<3;c++){setSym(cells[r][c],'SSR');cells[r][c].classList.add('win')}
 on.forEach((_,i)=>{$('l'+i).onclick=()=>{if(busy)return;if(on[i]&&nl()===1)return;on[i]=!on[i];if(coin<bet*nl())bet=Math.max(1,Math.floor(coin/nl()));ui()}});
 ui();
 </script>
