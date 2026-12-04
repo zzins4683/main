@@ -22,6 +22,7 @@
   .ln.off,.cm.off{color:#5b6b7a}
   .cols{display:grid;grid-template-columns:repeat(3,90px);gap:8px;margin-top:4px}
   .cm{text-align:center;font-weight:bold}
+  button.cs{padding:4px 0;font-size:12px;border-radius:8px;background:#2d9cdb}
   .msg{min-height:28px;text-align:center;font-weight:bold;margin:12px 0 6px}
   .ctrl{display:flex;gap:10px;justify-content:center;align-items:center}
   button{border:0;border-radius:12px;padding:12px 22px;font-size:17px;font-weight:bold;cursor:pointer;background:#2d9cdb;color:#fff}
@@ -51,6 +52,7 @@
     <span class="ln" id="l0" style="top:50px">▶</span><span class="ln" id="l1" style="top:138px">▶</span><span class="ln" id="l2" style="top:226px">▶</span>
     <div class="grid" id="grid"></div>
     <div class="cols"><span class="cm" id="l3">▲</span><span class="cm" id="l4">▲</span><span class="cm" id="l5">▲</span></div>
+    <div class="cols"><button class="cs" id="cs0">SPIN</button><button class="cs" id="cs1">SPIN</button><button class="cs" id="cs2">SPIN</button></div>
   </div>
   <div class="msg" id="msg">SPIN을 눌러 시작!</div>
   <div class="ctrl">
@@ -72,7 +74,7 @@
 <tr><td>🍒 2개 + 아무거나 (가로만)</td><td>×2</td></tr>
 <tr><td><span class="s">SSR</span> 어디든 1개당</td><td>×1</td></tr>
 </table>
-<div class="f">×배율은 라인당 베팅 기준<br>▶▲ 눌러 줄 켜기/끄기 · 켜진 줄만 베팅·판정<br>잭팟·ALL 과일은 6줄 모두 켰을 때만</div>
+<div class="f">×배율은 라인당 베팅 기준<br>▶▲ 눌러 줄 켜기/끄기 · 켜진 줄만 베팅·판정<br>잭팟·ALL 과일은 6줄 모두 켰을 때만<br>세로줄 밑 SPIN: 한 판에 1번, 그 세로줄만 다시 돌림 (총 베팅액 차감)</div>
 </div>
 </div>
 <div class="note">게임용 가상 크레딧이며 실제 금전과 무관합니다.</div>
@@ -82,7 +84,7 @@ const SYM=['🍒','🍋','🍇','🔔','💎','SSR'];
 const W=[28,16,20,14,14,3];
 const TRI={'🍒':12,'🍋':10,'🍇':5,'🔔':13,'💎':15,'SSR':20};
 const START=1000;
-let coin=+localStorage.slotCredit||START, bet=5, busy=false;
+let coin=+localStorage.slotCredit||START, bet=5, busy=false, lastRes=null, used=false;
 const on=[true,true,true,true,true,true];
 const nl=()=>on.filter(Boolean).length;
 const $=id=>document.getElementById(id);
@@ -94,6 +96,7 @@ function ui(){
   $('coin').textContent=coin;$('bet').textContent=bet;$('tot').textContent=bet*nl();$('nl').textContent=nl();on.forEach((v,i)=>$('l'+i).classList.toggle('off',!v));
   localStorage.slotCredit=coin;
   $('spin').disabled=busy;
+  for(let c=0;c<3;c++)$('cs'+c).disabled=busy||!lastRes||used||coin<bet*nl();
   $('spin').textContent=coin<bet*nl()&&!busy?'크레딧 충전':'SPIN';
 }
 $('spin').onclick=()=>{
@@ -103,17 +106,32 @@ $('spin').onclick=()=>{
     bet=Math.floor(coin/nl());$('msg').textContent='베팅을 낮췄습니다.';ui();return;
   }
   coin-=bet*nl();busy=true;$('msg').textContent='돌아가는 중...';$('last').textContent=0;
-  cells.flat().forEach(d=>{d.classList.remove('win');d.classList.add('spin')});ui();
-  const res=[0,1,2].map(()=>[0,1,2].map(()=>pick()));   // res[row][col]
-  for(let c=0;c<3;c++){
+  cells.flat().forEach(d=>d.classList.remove('win'));
+  used=false;
+  lastRes=[0,1,2].map(()=>[0,1,2].map(()=>pick()));   // res[row][col]
+  spinCols([0,1,2]);
+};
+function spinCols(list){
+  const res=lastRes;
+  cells.flat().forEach(d=>d.classList.remove('win'));
+  list.forEach(c=>{for(let r=0;r<3;r++)cells[r][c].classList.add('spin')});ui();
+  list.forEach((c,i)=>{
     const iv=setInterval(()=>{for(let r=0;r<3;r++)setSym(cells[r][c],SYM[Math.random()*SYM.length|0])},70);
     setTimeout(()=>{
       clearInterval(iv);
       for(let r=0;r<3;r++){setSym(cells[r][c],res[r][c]);cells[r][c].classList.remove('spin')}
-      if(c==2)finish(res);
-    },800+c*500);
-  }
-};
+      if(i==list.length-1)finish(res);
+    },800+i*500);
+  });
+}
+function colSpin(c){
+  if(busy||!lastRes||used)return;
+  const cost=bet*nl();
+  if(coin<cost){$('msg').textContent='크레딧이 부족합니다.';return}
+  used=true;coin-=cost;busy=true;$('msg').textContent='세로줄 스핀!';$('last').textContent=0;
+  for(let r=0;r<3;r++)lastRes[r][c]=pick();
+  spinCols([c]);
+}
 function finish(res){
   let gain=0,jack=false,full=nl()===6,allSSR=full&&res.every(row=>row.every(x=>x==='SSR')),allFruit=full&&res.every(row=>row.every(x=>x==='🍒'||x==='🍋'||x==='🍇'));
   if(allSSR){
@@ -143,6 +161,7 @@ $('up').onclick=()=>{if(!busy){bet=Math.min(bet+5,100,Math.floor(coin/nl())||1);
 $('down').onclick=()=>{if(!busy){bet=Math.max(1,bet-5);ui()}};
 for(let r=0;r<3;r++)for(let c=0;c<3;c++){setSym(cells[r][c],'SSR');cells[r][c].classList.add('win')}
 on.forEach((_,i)=>{$('l'+i).onclick=()=>{if(busy)return;if(on[i]&&nl()===1)return;on[i]=!on[i];if(coin<bet*nl())bet=Math.max(1,Math.floor(coin/nl()));ui()}});
+for(let c=0;c<3;c++)$('cs'+c).onclick=()=>colSpin(c);
 ui();
 </script>
 </body>
