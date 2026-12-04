@@ -64,7 +64,7 @@
 <tr><td>🍒🍒🍒 한 줄</td><td>×10</td></tr>
 <tr><td>🍋🍋🍋 한 줄</td><td>×8</td></tr>
 <tr><td>🍒 2개 + 아무거나 (한 줄)</td><td>×2</td></tr>
-<tr><td><span class="s">SSR</span> 어디든 1개당 (고정)</td><td>+100</td></tr>
+<tr><td><span class="s">SSR</span> 어디든 1개당</td><td>×1</td></tr>
 </table>
 <div class="f">×배율은 라인당 베팅 기준<br>가로 3줄만 판정 · 3줄 모두 베팅</div>
 </div>
@@ -123,7 +123,7 @@ function finish(res){
       gain+=bet*2;
       row.forEach((x,c)=>{if(x==='🍒')cells[r][c].classList.add('win')});
     }
-    row.forEach((x,c)=>{if(x==='SSR'){gain+=100;cells[r][c].classList.add('win')}});
+    row.forEach((x,c)=>{if(x==='SSR'){gain+=bet;cells[r][c].classList.add('win')}});
   }
   coin+=gain;busy=false;
   $('last').textContent=gain;
