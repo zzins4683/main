@@ -199,9 +199,9 @@ function finish(res){
 function cardFace(k){if(k===52){const e=$('dcard');e.className='dcard blk';e.innerHTML='<span class="cr tl">JOKER</span><span class="mid">🃏</span>';return}const n=k%13+1,s=['♠','♥','♦','♣'][k/13|0],el=$('dcard'),r=CL(n),sg=s==='♦'?'<span style="font-size:1.5em;line-height:.6">♦</span>':s;el.className='dcard '+((s==='♥'||s==='♦')?'red':'blk');el.innerHTML='<span class="cr tl">'+r+'<br>'+sg+'</span><span class="mid"><b style="font-size:'+(s==='♦'?64:44)+'px">'+s+'</b></span><span class="cr br">'+r+'<br>'+sg+'</span>'}
 function cardBack(){const el=$('dcard');el.className='dcard back';el.innerHTML='<span>?</span>';if(dg&&!$('cv').hidden)musicOn()}
 const CL=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n);
-function dtxt(g){$('dtxt').textContent='🃏 카드 맞추기 도전하세요! 맞추면 딴 돈 '+g+'을 불려 드립니다 (7 or 조커는 무조건 승!!!)'}
+function dtxt(g){$('dtxt').textContent='🃏 카드 맞추기 도전하세요!(7 or 조커는 무조건 승!!!)'}
 function dmode(p){$('dno').hidden=p&&dr===0;$('cv').hidden=!p;$('dgo').hidden=p;$('dhi').hidden=!p;$('dlo').hidden=!p}
-function openDbl(g){dg=g;dlk=false;cardBack();dmode(false);$('dtxt').textContent='🃏 두배 도전 하시겠어요? 가져가기를 누르면 그대로 받습니다';$('dbl').hidden=false}
+function openDbl(g){dg=g;dlk=false;cardBack();dmode(false);$('dtxt').textContent='🃏 두배 도전 하시겠어요?';$('dbl').hidden=false}
 function mini(){$('mini').innerHTML=dk.map((k,i)=>{const sh=i<dsh,op=dop[i]||sh,cu=i===dr&&dg>0&&!sh;return '<span class="mc'+(op?' op':'')+(cu?' cu':'')+'">'+(op?(k===52?'🃏':CL(k%13+1)):'?')+'</span>'}).join('')}
 function deal(){dk=[];dop=[];const pool=[...Array(53).keys()];for(let i=0;i<5;i++){dk.push(pool.splice(Math.random()*pool.length|0,1)[0]);dop.push(Math.random()<.1)}if(dop.every(Boolean))dop[4]=false;dr=0;dsh=0;mini()}
 function closeDbl(){musicOff();dg=0;dmode(false);$('dbl').hidden=true}
