@@ -91,7 +91,7 @@ const SYM=['🍒','🍋','🍇','🔔','💎','SSR'];
 const W=[28,16,20,14,14,3];
 const TRI={'🍒':12,'🍋':10,'🍇':5,'🔔':13,'💎':15,'SSR':20};
 const START=1000;
-let dg=0,dcur=0,coin=+localStorage.slotCredit||START, bet=5, busy=false, lastRes=null, used=false;
+let dlk=false,dg=0,dcur=0,coin=+localStorage.slotCredit||START, bet=5, busy=false, lastRes=null, used=false;
 const on=[true,true,true,true,true,true];
 const nl=()=>on.filter(Boolean).length;
 const $=id=>document.getElementById(id);
@@ -167,14 +167,14 @@ function finish(res){
 }
 const CL=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n);
 function dtxt(g){$('dtxt').textContent='가져가기 or 더블업? 가려진 카드가 7보다 높을까 낮을까 · 딴 돈 '+g+' → '+g*2+' (틀리면 '+g+' 잃음 · 7은 무조건 성공)'}
-function openDbl(g){dg=g;dtxt(g);$('dcard').textContent='?';$('dbl').hidden=false}
+function openDbl(g){dg=g;dlk=false;dtxt(g);$('dcard').textContent='?';$('dbl').hidden=false}
 function closeDbl(){dg=0;$('dbl').hidden=true}
 function guess(hi){
-  if(!dg||busy)return;
+  if(!dg||busy||dlk)return;
   const n=1+Math.random()*13|0,win=n===7||(hi?n>7:n<7),g=dg;
-  $('dcard').textContent=CL(n);
+  $('dcard').textContent=CL(n);dlk=true;setTimeout(()=>{dlk=false;if(dg)$('dcard').textContent='?'},2000);
   if(win){coin+=g;dg=g*2;dtxt(dg);$('last').textContent=dg;$('msg').textContent='🎯 더블업 성공! 지금 '+dg+' (계속하거나 가져가기)'}
-  else{coin-=g;dg=0;$('last').textContent=0;$('msg').textContent='💥 더블업 실패... -'+g;setTimeout(()=>{if(!dg)$('dbl').hidden=true},1200)}
+  else{coin-=g;dg=0;$('last').textContent=0;$('msg').textContent='💥 더블업 실패... -'+g;setTimeout(()=>{if(!dg)$('dbl').hidden=true},2000)}
   ui();
 }
 $('dhi').onclick=()=>guess(true);$('dlo').onclick=()=>guess(false);$('dno').onclick=closeDbl;
