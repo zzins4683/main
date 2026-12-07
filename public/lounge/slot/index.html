@@ -173,7 +173,7 @@ function finish(res){
 function cardFace(k){if(k===52){const e=$('dcard');e.className='dcard blk';e.innerHTML='<span class="cr tl">JOKER</span><span class="mid">🃏</span>';return}const n=k%13+1,s=['♠','♥','♦','♣'][k/13|0],el=$('dcard'),r=CL(n);el.className='dcard '+((s==='♥'||s==='♦')?'red':'blk');el.innerHTML='<span class="cr tl">'+r+'<br>'+s+'</span><span class="mid"><b style="font-size:44px">'+s+'</b></span><span class="cr br">'+r+'<br>'+s+'</span>'}
 function cardBack(){const el=$('dcard');el.className='dcard back';el.textContent='?'}
 const CL=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n);
-function dtxt(g){$('dtxt').textContent='🃏 카드 맞추기 도전하세요! 맞추면 딴 돈 '+g+'을 불려 드립니다 (틀리면 꽝 · 7·조커는 무조건 성공)'}
+function dtxt(g){$('dtxt').textContent='🃏 카드 맞추기 도전하세요! 맞추면 딴 돈 '+g+'을 불려 드립니다 (7 or 조커는 무조건 승!!!)'}
 function openDbl(g){dg=g;dlk=false;dtxt(g);cardBack();$('dbl').hidden=false}
 function closeDbl(){dg=0;$('dbl').hidden=true}
 function guess(hi){
