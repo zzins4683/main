@@ -61,7 +61,7 @@
     <div class="cols"><button class="cs" id="cs0">SPIN</button><button class="cs" id="cs1">SPIN</button><button class="cs" id="cs2">SPIN</button></div>
   </div>
   <div class="msg" id="msg">SPIN을 눌러 시작!</div>
-  <div class="dbl" id="dbl" hidden><div id="dtxt"></div><div class="dcard" id="dcard">?</div><div class="drow"><button id="dhi">⬆ HIGH</button><button id="dlo">⬇ LOW</button><button class="sm" id="dno">그만</button></div></div>
+  <div class="dbl" id="dbl" hidden><div id="dtxt"></div><div class="dcard" id="dcard">?</div><div class="drow"><button id="dhi">⬆ HIGH</button><button id="dlo">⬇ LOW</button><button class="sm" id="dno">가져가기</button></div></div>
   <div class="ctrl">
     <button class="sm" id="down">− 베팅</button>
     <button id="spin">SPIN</button>
@@ -166,7 +166,7 @@ function finish(res){
   ui();
 }
 const CL=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n);
-function openDbl(g){dg=g;dcur=1+Math.random()*13|0;$('dtxt').textContent='더블업? 딴 돈 '+g+' → '+g*2+' (틀리면 '+g+' 잃음 · 같은 숫자는 패배)';$('dcard').textContent=CL(dcur);$('dbl').hidden=false}
+function openDbl(g){dg=g;dcur=1+Math.random()*13|0;$('dtxt').textContent='가져가기 or 더블업? 딴 돈 '+g+' → '+g*2+' (틀리면 '+g+' 잃음 · 같은 숫자는 패배)';$('dcard').textContent=CL(dcur);$('dbl').hidden=false}
 function closeDbl(){dg=0;$('dbl').hidden=true}
 function guess(hi){
   if(!dg||busy)return;
