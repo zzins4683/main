@@ -33,6 +33,7 @@
   .cv{position:absolute;inset:0;background:#12263a;border-radius:14px;display:flex;align-items:center;justify-content:center;z-index:5}.cv[hidden]{display:none}
   .cv .dcard{width:150px;height:210px;margin:0}.cv .dcard .mid{font-size:90px}.cv .dcard .mid b{font-size:90px!important}.cv .dcard .cr{font-size:30px}.cv .dcard.back{font-size:80px}.drow [hidden]{display:none}
   .dcard.back span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:bk 1.4s infinite}.dcard.back span+span{animation-delay:.7s}@keyframes bk{0%,45%{opacity:1}55%,100%{opacity:0}}.dcard.back span:first-child{animation-name:bk1}@keyframes bk1{0%,45%{opacity:1}55%,95%{opacity:0}100%{opacity:1}}.dcard.back span+span{animation-name:bk2}@keyframes bk2{0%,45%{opacity:0}55%,95%{opacity:1}100%{opacity:0}}
+  .dcard.back span:first-child{animation:bkc .9s steps(1) infinite}@keyframes bkc{0%{color:#fff}50%{color:#ff2a2a}}
   .drow{display:flex;gap:8px;justify-content:center}
   .cols.top{margin:0 0 4px;height:20px;line-height:20px}
   button.cs{padding:4px 0;font-size:12px;border-radius:8px;background:#2d9cdb}
@@ -194,7 +195,7 @@ function finish(res){
   ui();
 }
 function cardFace(k){if(k===52){const e=$('dcard');e.className='dcard blk';e.innerHTML='<span class="cr tl">JOKER</span><span class="mid">🃏</span>';return}const n=k%13+1,s=['♠','♥','♦','♣'][k/13|0],el=$('dcard'),r=CL(n);el.className='dcard '+((s==='♥'||s==='♦')?'red':'blk');el.innerHTML='<span class="cr tl">'+r+'<br>'+s+'</span><span class="mid"><b style="font-size:44px">'+s+'</b></span><span class="cr br">'+r+'<br>'+s+'</span>'}
-function cardBack(){const el=$('dcard');el.className='dcard back';el.innerHTML='<span>?</span><span>🃏</span>';if(dg&&!$('cv').hidden)musicOn()}
+function cardBack(){const el=$('dcard');el.className='dcard back';el.innerHTML='<span>?</span>';if(dg&&!$('cv').hidden)musicOn()}
 const CL=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n);
 function dtxt(g){$('dtxt').textContent='🃏 카드 맞추기 도전하세요! 맞추면 딴 돈 '+g+'을 불려 드립니다 (7 or 조커는 무조건 승!!!)'}
 function dmode(p){$('cv').hidden=!p;$('dgo').hidden=p;$('dhi').hidden=!p;$('dlo').hidden=!p}
