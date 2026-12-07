@@ -106,6 +106,9 @@ const SND={
   big:()=>{[523,659,784,1047,1319,1568,2093].forEach((x,i)=>tone(x,.18,"square",.07,i*.1))},
   flip:()=>tone(700,.06,"triangle",.07),
   dwin:()=>{tone(784,.1,"square",.06);tone(1175,.18,"square",.06,.1)},
+  up:()=>{tone(500,.06,"square",.05);tone(750,.08,"square",.05,.06)},
+  down:()=>{tone(750,.06,"square",.05);tone(500,.08,"square",.05,.06)},
+  fail:()=>{tone(220,.18,"sawtooth",.05);tone(165,.3,"sawtooth",.05,.16)},
   lose:()=>{[300,230,160].forEach((x,i)=>tone(x,.2,"sawtooth",.06,i*.14))}
 };
 let dlk=false,dg=0,dcur=0,coin=+localStorage.slotCredit||START, bet=5, busy=false, lastRes=null, used=false;
@@ -178,6 +181,7 @@ function finish(res){
   }}
   coin+=gain;busy=false;if(gain>0)used=true;
   $('last').textContent=gain;
+  if(!gain)SND.fail();
   if(gain>0){openDbl(gain);gain>=bet*nl()*10?SND.big():SND.win()}
   $('msg').textContent=jack?'🎉 SSR 잭팟!! +'+gain:gain?'👍 당첨! +'+gain:'아쉽네요... 다시!';
   ui();
@@ -197,8 +201,8 @@ function guess(hi){
   ui();
 }
 $('dhi').onclick=()=>guess(true);$('dlo').onclick=()=>guess(false);$('dno').onclick=closeDbl;
-$('up').onclick=()=>{if(!busy){bet=Math.min(bet+5,100,Math.floor(coin/nl())||1);ui()}};
-$('down').onclick=()=>{if(!busy){bet=Math.max(1,bet-5);ui()}};
+$('up').onclick=()=>{if(!busy){SND.up();bet=Math.min(bet+5,100,Math.floor(coin/nl())||1);ui()}};
+$('down').onclick=()=>{if(!busy){SND.down();bet=Math.max(1,bet-5);ui()}};
 for(let r=0;r<3;r++)for(let c=0;c<3;c++){setSym(cells[r][c],'SSR');cells[r][c].classList.add('win')}
 on.forEach((_,i)=>{$('l'+i).onclick=()=>{if(busy)return;if(on[i]&&nl()===1)return;on[i]=!on[i];if(coin<bet*nl())bet=Math.max(1,Math.floor(coin/nl()));ui()}});
 for(let c=0;c<3;c++)$('cs'+c).onclick=()=>colSpin(c);
