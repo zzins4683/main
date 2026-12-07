@@ -29,9 +29,6 @@
   .dcard .cr{position:absolute;font-size:17px;font-weight:bold;text-align:center}
   .dcard .tl{top:3px;left:5px}.dcard .br{bottom:3px;right:5px;transform:rotate(180deg)}
   .dcard .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px}
-  .dex{margin-top:8px;padding-top:8px;border-top:1px dashed #d9b84a}
-  .su{font-size:20px;background:#fff;color:#123;border:2px solid #345}.su.red{color:#d22}.su.sel{background:#ffe27a}
-  #drk{font-size:15px;padding:4px;border-radius:6px}
   .dcard.red{color:#d22}.dcard.blk{color:#123}
   .drow{display:flex;gap:8px;justify-content:center}
   .cols.top{margin:0 0 4px;height:20px;line-height:20px}
@@ -69,8 +66,7 @@
     <div class="cols"><button class="cs" id="cs0">SPIN</button><button class="cs" id="cs1">SPIN</button><button class="cs" id="cs2">SPIN</button></div>
   </div>
   <div class="msg" id="msg">SPIN을 눌러 시작!</div>
-  <div class="dbl" id="dbl" hidden><div id="dtxt"></div><div class="dcard back" id="dcard">?</div><div class="drow"><button id="dhi">⬆ HIGH</button><button id="dlo">⬇ LOW</button><button class="sm" id="dno">가져가기</button></div>
-  <div class="dex"><div>🎯 카드 정확히 맞히기 (문양+숫자) <b>×100!</b></div><div class="drow"><button class="sm su" data-s="0">♠</button><button class="sm su red" data-s="1">♥</button><button class="sm su red" data-s="2">♦</button><button class="sm su" data-s="3">♣</button><select id="drk"></select><button id="dex">맞히기</button></div></div></div>
+  <div class="dbl" id="dbl" hidden><div id="dtxt"></div><div class="dcard back" id="dcard">?</div><div class="drow"><button id="dhi">⬆ HIGH</button><button id="dlo">⬇ LOW</button><button class="sm" id="dno">가져가기</button></div></div>
   <div class="ctrl">
     <button class="sm" id="down">− 베팅</button>
     <button id="spin">SPIN</button>
@@ -176,19 +172,6 @@ function finish(res){
 }
 function cardFace(k){if(k===52){const e=$('dcard');e.className='dcard blk';e.innerHTML='<span class="cr tl">JOKER</span><span class="mid">🃏</span>';return}const n=k%13+1,s=['♠','♥','♦','♣'][k/13|0],el=$('dcard'),r=CL(n);el.className='dcard '+((s==='♥'||s==='♦')?'red':'blk');el.innerHTML='<span class="cr tl">'+r+'<br>'+s+'</span><span class="mid"><b style="font-size:44px">'+s+'</b></span><span class="cr br">'+r+'<br>'+s+'</span>'}
 function cardBack(){const el=$('dcard');el.className='dcard back';el.textContent='?'}
-let dsu=-1;
-const drk=$('drk');for(let n=1;n<=13;n++){const o=document.createElement('option');o.value=n;o.textContent=({1:'A',11:'J',12:'Q',13:'K'}[n]||n);drk.appendChild(o)}
-document.querySelectorAll('.su').forEach(b=>b.onclick=()=>{dsu=+b.dataset.s;document.querySelectorAll('.su').forEach(x=>x.classList.toggle('sel',x===b))});
-function exact(){
-  if(!dg||busy||dlk)return;
-  if(dsu<0){$('msg').textContent='문양을 먼저 고르세요';return}
-  const k=Math.random()*53|0,want=dsu*13+(+drk.value-1),g=dg;
-  cardFace(k);dlk=true;setTimeout(()=>{dlk=false;if(dg)cardBack()},2000);
-  if(k===want){const ng=g*100;coin+=ng-g;dg=ng;dtxt(dg);$('last').textContent=dg;$('msg').textContent='🎰 대박!! 카드 정확히 적중! 딴 돈 '+dg+' (계속 도전하거나 가져가기)'}
-  else{coin-=g;dg=0;$('last').textContent=0;$('msg').textContent='💥 꽝! 카드 맞추기 실패 -'+g;setTimeout(()=>{if(!dg)$('dbl').hidden=true},2000)}
-  ui();
-}
-$('dex').onclick=exact;
 const CL=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n);
 function dtxt(g){$('dtxt').textContent='🃏 카드 맞추기 도전하세요! 맞추면 딴 돈 '+g+'을 불려 드립니다 (7 or 조커는 무조건 승!!!)'}
 function openDbl(g){dg=g;dlk=false;dtxt(g);cardBack();$('dbl').hidden=false}
