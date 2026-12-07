@@ -81,7 +81,7 @@
 <tr><td>🍒 2개 + 아무거나 (가로만)</td><td>×2</td></tr>
 <tr><td><span class="s">SSR</span> 어디든 1개당</td><td>×1</td></tr>
 </table>
-<div class="f">×배율은 라인당 베팅 기준<br>▶▼ 눌러 줄 켜기/끄기 · 켜진 줄만 베팅·판정<br>잭팟·ALL 과일은 6줄 모두 켰을 때만<br>당첨 후 더블업: HIGH/LOW를 맞추면 딴 돈 2배, 틀리면 그 돈 잃음 (다음 카드가 7이면 무조건 성공, 같은 숫자는 패배, 1회)<br>세로줄 밑 SPIN: 당첨이 없을 때만 한 판에 1번, 그 세로줄만 다시 돌림 (총 베팅액 차감)</div>
+<div class="f">×배율은 라인당 베팅 기준<br>▶▼ 눌러 줄 켜기/끄기 · 켜진 줄만 베팅·판정<br>잭팟·ALL 과일은 6줄 모두 켰을 때만<br>당첨 후 더블업: HIGH/LOW를 맞추면 딴 돈 2배, 틀리면 그 돈 잃음 (가려진 카드와 비교, 다음 카드가 7이면 무조건 성공, 같은 숫자는 패배, 1회)<br>세로줄 밑 SPIN: 당첨이 없을 때만 한 판에 1번, 그 세로줄만 다시 돌림 (총 베팅액 차감)</div>
 </div>
 </div>
 <div class="note">게임용 가상 크레딧이며 실제 금전과 무관합니다.</div>
@@ -166,12 +166,12 @@ function finish(res){
   ui();
 }
 const CL=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n);
-function openDbl(g){dg=g;dcur=1+Math.random()*13|0;$('dtxt').textContent='가져가기 or 더블업? 딴 돈 '+g+' → '+g*2+' (틀리면 '+g+' 잃음 · 7이 나오면 무조건 성공 · 같은 숫자는 패배)';$('dcard').textContent=CL(dcur);$('dbl').hidden=false}
+function openDbl(g){dg=g;dcur=1+Math.random()*13|0;$('dtxt').textContent='가져가기 or 더블업? (가려진 카드보다 다음 카드가 높을까 낮을까) 딴 돈 '+g+' → '+g*2+' (틀리면 '+g+' 잃음 · 7이 나오면 무조건 성공 · 같은 숫자는 패배)';$('dcard').textContent='?';$('dbl').hidden=false}
 function closeDbl(){dg=0;$('dbl').hidden=true}
 function guess(hi){
   if(!dg||busy)return;
   const n=1+Math.random()*13|0,win=n===7||(hi?n>dcur:n<dcur),g=dg;
-  $('dcard').textContent=CL(n);dg=0;
+  $('dcard').textContent=CL(dcur)+(hi?' ⬆ ':' ⬇ ')+CL(n);dg=0;
   if(win){coin+=g;$('last').textContent=g*2;$('msg').textContent='🎯 더블업 성공! +'+g}
   else{coin-=g;$('last').textContent=0;$('msg').textContent='💥 더블업 실패... -'+g}
   setTimeout(()=>{if(!dg)$('dbl').hidden=true},1200);ui();
