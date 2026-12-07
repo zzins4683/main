@@ -205,7 +205,7 @@ function guess(hi){
   if(!dg||busy||dlk)return;
   const k=Math.random()*53|0,n=k%13+1,win=k===52||n===7||(hi?n>7:n<7),g=dg;
   musicOff();cardFace(k);SND.flip();dlk=true;setTimeout(()=>{dlk=false;if(dg)cardBack()},2000);
-  if(win){SND.dwin();const si=k/13|0,pm=k===52?100:[280,220,240,260][si],ng=Math.floor(g*pm/100);coin+=ng-g;dg=ng;dtxt(dg);$('last').textContent=dg;$('msg').textContent='🎯 맞췄습니다! 딴 돈 '+dg+' (계속 도전하거나 가져가기)'}
+  if(win){SND.dwin();const si=k/13|0,pm=k===52?1000:[280,220,240,260][si],ng=Math.floor(g*pm/100);coin+=ng-g;dg=ng;dtxt(dg);$('last').textContent=dg;$('msg').textContent='🎯 맞췄습니다! 딴 돈 '+dg+' (계속 도전하거나 가져가기)'}
   else{SND.lose();coin-=g;dg=0;$('last').textContent=0;$('msg').textContent='💥 꽝! 카드 맞추기 실패 -'+g;setTimeout(()=>{if(!dg){musicOff();dmode(false);$('dbl').hidden=true}},2000)}
   ui();
 }
