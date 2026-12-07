@@ -22,6 +22,10 @@
   .ln.off,.cm.off{color:#5b6b7a}
   .cols{display:grid;grid-template-columns:repeat(3,90px);gap:8px;margin-top:4px}
   .cm{text-align:center;font-weight:bold}
+  .dbl{margin:8px 0;padding:8px;background:#fff6d6;border:2px solid #f0c040;border-radius:12px;text-align:center;font-size:13px;font-weight:bold}
+  .dbl[hidden]{display:none}
+  .dcard{display:inline-block;margin:6px 0;min-width:46px;padding:8px 10px;background:#fff;border:2px solid #345;border-radius:8px;font-size:22px}
+  .drow{display:flex;gap:8px;justify-content:center}
   .cols.top{margin:0 0 4px;height:20px;line-height:20px}
   button.cs{padding:4px 0;font-size:12px;border-radius:8px;background:#2d9cdb}
   .msg{min-height:28px;text-align:center;font-weight:bold;margin:12px 0 6px}
@@ -57,6 +61,7 @@
     <div class="cols"><button class="cs" id="cs0">SPIN</button><button class="cs" id="cs1">SPIN</button><button class="cs" id="cs2">SPIN</button></div>
   </div>
   <div class="msg" id="msg">SPIN을 눌러 시작!</div>
+  <div class="dbl" id="dbl" hidden><div id="dtxt"></div><div class="dcard" id="dcard">?</div><div class="drow"><button id="dhi">⬆ HIGH</button><button id="dlo">⬇ LOW</button><button class="sm" id="dno">그만</button></div></div>
   <div class="ctrl">
     <button class="sm" id="down">− 베팅</button>
     <button id="spin">SPIN</button>
@@ -76,7 +81,7 @@
 <tr><td>🍒 2개 + 아무거나 (가로만)</td><td>×2</td></tr>
 <tr><td><span class="s">SSR</span> 어디든 1개당</td><td>×1</td></tr>
 </table>
-<div class="f">×배율은 라인당 베팅 기준<br>▶▼ 눌러 줄 켜기/끄기 · 켜진 줄만 베팅·판정<br>잭팟·ALL 과일은 6줄 모두 켰을 때만<br>세로줄 밑 SPIN: 당첨이 없을 때만 한 판에 1번, 그 세로줄만 다시 돌림 (총 베팅액 차감)</div>
+<div class="f">×배율은 라인당 베팅 기준<br>▶▼ 눌러 줄 켜기/끄기 · 켜진 줄만 베팅·판정<br>잭팟·ALL 과일은 6줄 모두 켰을 때만<br>당첨 후 더블업: HIGH/LOW를 맞추면 딴 돈 2배, 틀리면 그 돈 잃음 (같은 숫자는 패배, 1회)<br>세로줄 밑 SPIN: 당첨이 없을 때만 한 판에 1번, 그 세로줄만 다시 돌림 (총 베팅액 차감)</div>
 </div>
 </div>
 <div class="note">게임용 가상 크레딧이며 실제 금전과 무관합니다.</div>
@@ -86,7 +91,7 @@ const SYM=['🍒','🍋','🍇','🔔','💎','SSR'];
 const W=[28,16,20,14,14,3];
 const TRI={'🍒':12,'🍋':10,'🍇':5,'🔔':13,'💎':15,'SSR':20};
 const START=1000;
-let coin=+localStorage.slotCredit||START, bet=5, busy=false, lastRes=null, used=false;
+let dg=0,dcur=0,coin=+localStorage.slotCredit||START, bet=5, busy=false, lastRes=null, used=false;
 const on=[true,true,true,true,true,true];
 const nl=()=>on.filter(Boolean).length;
 const $=id=>document.getElementById(id);
@@ -107,7 +112,7 @@ $('spin').onclick=()=>{
     if(coin<nl()){coin=START;bet=5;$('msg').textContent='크레딧 '+START+' 충전!';ui();return}
     bet=Math.floor(coin/nl());$('msg').textContent='베팅을 낮췄습니다.';ui();return;
   }
-  coin-=bet*nl();busy=true;$('msg').textContent='돌아가는 중...';$('last').textContent=0;
+  closeDbl();coin-=bet*nl();busy=true;$('msg').textContent='돌아가는 중...';$('last').textContent=0;
   cells.flat().forEach(d=>d.classList.remove('win'));
   used=false;
   lastRes=[0,1,2].map(()=>[0,1,2].map(()=>pick()));   // res[row][col]
@@ -156,9 +161,22 @@ function finish(res){
   }}
   coin+=gain;busy=false;if(gain>0)used=true;
   $('last').textContent=gain;
+  if(gain>0)openDbl(gain);
   $('msg').textContent=jack?'🎉 SSR 잭팟!! +'+gain:gain?'👍 당첨! +'+gain:'아쉽네요... 다시!';
   ui();
 }
+const CL=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n);
+function openDbl(g){dg=g;dcur=1+Math.random()*13|0;$('dtxt').textContent='더블업? 딴 돈 '+g+' → '+g*2+' (틀리면 '+g+' 잃음 · 같은 숫자는 패배)';$('dcard').textContent=CL(dcur);$('dbl').hidden=false}
+function closeDbl(){dg=0;$('dbl').hidden=true}
+function guess(hi){
+  if(!dg||busy)return;
+  const n=1+Math.random()*13|0,win=hi?n>dcur:n<dcur,g=dg;
+  $('dcard').textContent=CL(n);dg=0;
+  if(win){coin+=g;$('last').textContent=g*2;$('msg').textContent='🎯 더블업 성공! +'+g}
+  else{coin-=g;$('last').textContent=0;$('msg').textContent='💥 더블업 실패... -'+g}
+  setTimeout(()=>{if(!dg)$('dbl').hidden=true},1200);ui();
+}
+$('dhi').onclick=()=>guess(true);$('dlo').onclick=()=>guess(false);$('dno').onclick=closeDbl;
 $('up').onclick=()=>{if(!busy){bet=Math.min(bet+5,100,Math.floor(coin/nl())||1);ui()}};
 $('down').onclick=()=>{if(!busy){bet=Math.max(1,bet-5);ui()}};
 for(let r=0;r<3;r++)for(let c=0;c<3;c++){setSym(cells[r][c],'SSR');cells[r][c].classList.add('win')}
