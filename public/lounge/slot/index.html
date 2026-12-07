@@ -203,7 +203,7 @@ function dtxt(g){$('dtxt').textContent='🃏 카드 맞추기 도전하세요! �
 function dmode(p){$('cv').hidden=!p;$('dgo').hidden=p;$('dhi').hidden=!p;$('dlo').hidden=!p}
 function openDbl(g){dg=g;dlk=false;cardBack();dmode(false);$('dtxt').textContent='🃏 두배 도전 하시겠어요? 가져가기를 누르면 그대로 받습니다';$('dbl').hidden=false}
 function mini(){$('mini').innerHTML=dk.map((k,i)=>{const sh=i<dsh,op=dop[i]||sh,cu=i===dr&&dg>0&&!sh;return '<span class="mc'+(op?' op':'')+(cu?' cu':'')+'">'+(op?(k===52?'🃏':CL(k%13+1)):'?')+'</span>'}).join('')}
-function deal(){dk=[];dop=[];for(let i=0;i<5;i++){dk.push(Math.random()*53|0);dop.push(Math.random()<.1)}if(dop.every(Boolean))dop[4]=false;dr=0;dsh=0;mini()}
+function deal(){dk=[];dop=[];const pool=[...Array(53).keys()];for(let i=0;i<5;i++){dk.push(pool.splice(Math.random()*pool.length|0,1)[0]);dop.push(Math.random()<.1)}if(dop.every(Boolean))dop[4]=false;dr=0;dsh=0;mini()}
 function closeDbl(){musicOff();dg=0;dmode(false);$('dbl').hidden=true}
 function guess(hi){
   if(!dg||busy||dlk)return;
